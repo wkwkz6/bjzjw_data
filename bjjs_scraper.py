@@ -15,9 +15,10 @@
 
 用法：
   python3 bjjs_scraper.py
-输出：桌面上的 Excel 文件 + HTML 可视化报告，包含项目概况、楼栋汇总、每栋楼的房间状态详情
+输出：脚本目录下 `outputs/` 中的 Excel 文件 + HTML 可视化报告，包含项目概况、楼栋汇总、每栋楼的房间状态详情
 """
 
+import os
 import requests
 from bs4 import BeautifulSoup
 import re
@@ -33,6 +34,7 @@ BASE_URL = "http://bjjs.zjw.beijing.gov.cn"
 PROJECT_ID = "8176578"
 SYSTEM_ID = "2"
 CATEGORY_ID = "1"
+OUTPUT_DIRNAME = "outputs"
 
 HEADERS = {
     'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
@@ -1942,9 +1944,10 @@ def main():
     print(f"  总房间数: {len(all_rooms)}")
     summary = generate_summary(buildings, all_rooms)
 
-    # Step 5: 保存 Excel + HTML（输出到脚本所在目录）
-    import os
-    output_dir = os.path.dirname(os.path.abspath(__file__))
+    # Step 5: 保存 Excel + HTML（输出到脚本目录下的 outputs/）
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    output_dir = os.path.join(base_dir, OUTPUT_DIRNAME)
+    os.makedirs(output_dir, exist_ok=True)
     timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
     excel_file = os.path.join(output_dir, f"星寰时代楼盘表_{timestamp}.xlsx")
     html_file  = os.path.join(output_dir, f"星寰时代楼盘表_{timestamp}.html")

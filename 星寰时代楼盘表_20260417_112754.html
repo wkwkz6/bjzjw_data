@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寰逸佳苑 - 楼盘预订/网签情况</title>
+<style>
+  :root {
+    --c-available: #33CC00;
+    --c-booked:    #FFCC99;
+    --c-signed:    #FF4444;
+    --c-unavail:   #CCCCCC;
+    --c-other:     #E8E8E8;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f0f2f5;
+    color: #222;
+  }
+
+  /* ===== 顶部导航 ===== */
+  .top-bar {
+    background: linear-gradient(135deg, #1a3a6e 0%, #2e6ac4 100%);
+    color: #fff;
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .top-bar h1 { font-size: 1.4rem; font-weight: 700; }
+  .top-bar .meta { font-size: 0.82rem; opacity: 0.85; margin-top: 4px; }
+  .top-bar .update-time { font-size: 0.8rem; opacity: 0.75; text-align: right; }
+
+  /* ===== 主内容区 ===== */
+  .container { max-width: 1400px; margin: 0 auto; padding: 24px 16px; }
+
+  /* ===== 总览卡片 ===== */
+  .overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .ov-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    border-top: 4px solid #ccc;
+  }
+  .ov-card .ov-num { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+  .ov-card .ov-label { font-size: 0.8rem; color: #888; margin-top: 4px; }
+  .ov-card.ov-total   { border-color: #2e6ac4; } .ov-card.ov-total   .ov-num { color: #2e6ac4; }
+  .ov-card.ov-avail   { border-color: #33CC00; } .ov-card.ov-avail   .ov-num { color: #2a9a00; }
+  .ov-card.ov-booked  { border-color: #f5a623; } .ov-card.ov-booked  .ov-num { color: #c47d00; }
+  .ov-card.ov-signed  { border-color: #e03030; } .ov-card.ov-signed  .ov-num { color: #c02020; }
+  .ov-card.ov-sold    { border-color: #8e44ad; } .ov-card.ov-sold    .ov-num { color: #7d3c98; }
+  .ov-card.ov-unavail { border-color: #999;    } .ov-card.ov-unavail .ov-num { color: #666; }
+
+  /* ===== 项目信息 ===== */
+  .section-title {
+    font-size: 1.05rem; font-weight: 700; color: #1a3a6e;
+    margin: 28px 0 12px; padding-left: 10px;
+    border-left: 4px solid #2e6ac4;
+  }
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 8px;
+  }
+  .info-item { display: flex; gap: 8px; align-items: baseline; }
+  .info-item .info-key { color: #888; font-size: 0.82rem; white-space: nowrap; }
+  .info-item .info-val { font-size: 0.9rem; font-weight: 600; color: #222; }
+
+  /* ===== 楼栋汇总表格 ===== */
+  .summary-table-wrap {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: auto;
+    margin-bottom: 8px;
+  }
+  .summary-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .summary-table th {
+    background: #1a3a6e; color: #fff; padding: 10px 14px;
+    text-align: center; white-space: nowrap;
+  }
+  .summary-table td { padding: 9px 14px; text-align: center; border-bottom: 1px solid #eee; vertical-align: middle; }
+  .summary-table tr:last-child td { font-weight: 700; background: #f7f9ff; }
+  .summary-table tr:hover td { background: #f0f4ff; }
+  .badge { display: inline-block; border-radius: 12px; padding: 2px 10px; font-size: 0.8rem; font-weight: 600; }
+  .badge-avail  { background: #e6fce6; color: #1a7a00; }
+  .badge-booked { background: #fff3e0; color: #9a5500; }
+  .badge-signed { background: #fde8e8; color: #b01010; }
+  .badge-sold   { background: #ede7f6; color: #5e35b1; }
+
+  /* ===== 汇总比例条 ===== */
+  .ratio-bar-wrap {
+    width: 100%; min-width: 180px;
+  }
+  .ratio-bar {
+    display: flex; height: 18px; border-radius: 4px;
+    overflow: hidden; width: 100%;
+    border: 1px solid rgba(0,0,0,0.07);
+  }
+  .rb-seg { height: 100%; transition: width 0.3s; }
+  .rb-avail   { background: #33CC00; }
+  .rb-booked  { background: #f5a623; }
+  .rb-signed  { background: #e03030; }
+  .rb-unavail { background: #CCCCCC; }
+  .rb-other   { background: #EBEBEB; }
+  .ratio-labels {
+    display: flex; flex-wrap: wrap; gap: 4px 10px;
+    margin-top: 5px; justify-content: flex-start;
+  }
+  .rl-item {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 0.74rem; color: #555;
+  }
+  .rl-dot {
+    width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0;
+  }
+  .rl-avail  { background: #33CC00; }
+  .rl-booked { background: #f5a623; }
+  .rl-signed { background: #e03030; }
+  .rl-unavail{ background: #CCCCCC; }
+
+  /* ===== 图例 ===== */
+  .legend-bar {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    background: #fff; border-radius: var(--radius);
+    padding: 12px 20px; box-shadow: var(--shadow);
+    margin-bottom: 24px; align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 7px; font-size: 0.83rem; }
+  .legend-dot {
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 1px solid rgba(0,0,0,0.12);
+    flex-shrink: 0;
+  }
+
+  /* ===== 楼栋导航 ===== */
+  .bld-nav {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;
+  }
+  .bld-nav a {
+    display: inline-block; padding: 5px 14px;
+    background: #fff; border: 1px solid #ccd;
+    border-radius: 20px; font-size: 0.82rem; color: #1a3a6e;
+    text-decoration: none; box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    transition: all 0.15s;
+  }
+  .bld-nav a:hover { background: #2e6ac4; color: #fff; border-color: #2e6ac4; }
+
+  /* ===== 楼栋卡片 ===== */
+  .building-card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    overflow: hidden;
+    scroll-margin-top: 80px;
+  }
+  .building-header {
+    display: flex; flex-wrap: wrap;
+    align-items: center; justify-content: space-between;
+    padding: 14px 20px; gap: 10px;
+    background: linear-gradient(90deg, #1a3a6e 0%, #2e6ac4 100%);
+    color: #fff;
+  }
+  .bld-title { display: flex; flex-direction: column; gap: 3px; }
+  .bld-name  { font-size: 1.15rem; font-weight: 800; }
+  .bld-meta  { font-size: 0.78rem; opacity: 0.85; }
+  .bld-stats { display: flex; flex-wrap: wrap; gap: 7px; }
+  .stat-pill {
+    padding: 4px 12px; border-radius: 16px;
+    font-size: 0.8rem; font-weight: 700;
+    border: 1.5px solid rgba(255,255,255,0.6);
+    color: #fff; background: rgba(255,255,255,0.15);
+  }
+  .pill-available { background: rgba(51,204,0,0.35);  border-color: #33CC00; }
+  .pill-booked    { background: rgba(255,160,0,0.35);  border-color: #f5a623; }
+  .pill-signed    { background: rgba(220,40,40,0.35);  border-color: #ff4444; }
+  .pill-sold      { background: rgba(140,60,180,0.35); border-color: #c084e0; }
+
+  /* ===== 进度条 ===== */
+  .progress-bar-wrap {
+    height: 8px; display: flex; width: 100%;
+  }
+  .progress-seg { height: 100%; transition: width 0.3s; }
+  .seg-available { background: #33CC00; }
+  .seg-booked    { background: #f5a623; }
+  .seg-signed    { background: #e03030; }
+  .seg-unavail   { background: #CCCCCC; }
+  .seg-other     { background: #E0E0E0; }
+
+  /* ===== 楼层表格 ===== */
+  .floor-table-wrap { overflow-x: auto; padding: 12px 16px 16px; }
+  .floor-table { border-collapse: collapse; width: 100%; }
+  .floor-table th {
+    background: #f5f7fa; color: #555; font-size: 0.78rem;
+    padding: 7px 12px; text-align: left; border-bottom: 2px solid #e0e4ec;
+  }
+  .th-floor { width: 56px; }
+  .floor-label {
+    padding: 6px 10px; font-size: 0.78rem; color: #777;
+    white-space: nowrap; vertical-align: top;
+    border-bottom: 1px solid #f0f0f0;
+    font-weight: 600; width: 56px;
+  }
+  .rooms-td {
+    padding: 5px 8px; border-bottom: 1px solid #f0f0f0;
+  }
+  .room-cell {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 62px; height: 30px; margin: 2px 2px;
+    border-radius: 5px; font-size: 0.72rem; font-weight: 600;
+    border: 1px solid rgba(0,0,0,0.10);
+    cursor: default; white-space: nowrap;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .room-cell:hover {
+    transform: scale(1.08);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.20);
+    z-index: 10; position: relative;
+  }
+
+  /* ===== 非重点楼栋提示 ===== */
+  .no-detail-tip {
+    padding: 12px 20px; font-size: 0.82rem; color: #aaa;
+    background: #fafafa; border-top: 1px solid #f0f0f0;
+    font-style: italic;
+  }
+
+  /* ===== 官方统计 ===== */
+  .official-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+  .official-table td { padding: 8px 16px; border-bottom: 1px solid #eee; }
+  .official-table td:first-child { color: #888; width: 260px; }
+  .official-table td:last-child { font-weight: 600; }
+
+  /* ===== 页脚 ===== */
+  .footer {
+    text-align: center; color: #aaa; font-size: 0.78rem;
+    padding: 28px 0 40px;
+  }
+  @media (max-width: 600px) {
+    .top-bar { padding: 12px 14px; }
+    .top-bar h1 { font-size: 1.1rem; }
+    .container { padding: 12px 8px; }
+    .room-cell { width: 52px; height: 27px; font-size: 0.67rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <div class="h1"  style="font-size:1.3rem;font-weight:800;">🏢 寰逸佳苑 — 楼盘预订/网签情况</div>
+    <div class="meta">昌平区未来科技城 &nbsp;|&nbsp; 北京未来科技城昌信置业有限公司 &nbsp;|&nbsp; 预售证: 京房售证字(2026)19号</div>
+  </div>
+  <div class="update-time">数据抓取时间<br>2026年04月17日 11:27:54</div>
+</div>
+
+<div class="container">
+
+  <!-- 总览数据卡 -->
+  <div class="overview">
+    <div class="ov-card ov-total">
+      <div class="ov-num">647</div>
+      <div class="ov-label">总房间数</div>
+    </div>
+    <div class="ov-card ov-avail">
+      <div class="ov-num">338</div>
+      <div class="ov-label">可售</div>
+    </div>
+    <div class="ov-card ov-booked">
+      <div class="ov-num">142</div>
+      <div class="ov-label">已预订</div>
+    </div>
+    <div class="ov-card ov-signed">
+      <div class="ov-num">167</div>
+      <div class="ov-label">已签约</div>
+    </div>
+    <div class="ov-card ov-sold">
+      <div class="ov-num">309</div>
+      <div class="ov-label">已出售（预订+签约）47.8%</div>
+    </div>
+    <div class="ov-card ov-unavail">
+      <div class="ov-num">0</div>
+      <div class="ov-label">不可售</div>
+    </div>
+  </div>
+
+  <!-- 楼栋汇总表 -->
+  <div class="section-title">📊 楼栋汇总</div>
+  <div class="summary-table-wrap">
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>楼栋</th>
+          <th>批准套数</th>
+          <th style="min-width:220px;">状态比例</th>
+          <th>已出售比例</th>
+          <th>均价(元/㎡)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>2-1#住宅楼</strong></td>
+          <td>16</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:37.5%" title="可售 6套 38%"></div>
+                <div class="rb-seg rb-booked" style="width:12.5%" title="已预订 2套 12%"></div>
+                <div class="rb-seg rb-signed" style="width:50.0%" title="已签约 8套 50%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 6（38%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 2（12%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 8（50%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">62.5%</span></td>
+          <td>58450.09</td>
+        </tr><tr>
+          <td><strong>2-2#住宅楼</strong></td>
+          <td>72</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:44.4%" title="可售 32套 44%"></div>
+                <div class="rb-seg rb-booked" style="width:27.8%" title="已预订 20套 28%"></div>
+                <div class="rb-seg rb-signed" style="width:27.8%" title="已签约 20套 28%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 32（44%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 20（28%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 20（28%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">55.6%</span></td>
+          <td>64829.36</td>
+        </tr><tr>
+          <td><strong>2-3#住宅楼</strong></td>
+          <td>70</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:52.9%" title="可售 37套 53%"></div>
+                <div class="rb-seg rb-booked" style="width:30.0%" title="已预订 21套 30%"></div>
+                <div class="rb-seg rb-signed" style="width:17.1%" title="已签约 12套 17%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 37（53%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 21（30%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 12（17%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">47.1%</span></td>
+          <td>59975.69</td>
+        </tr><tr>
+          <td><strong>2-4#住宅楼</strong></td>
+          <td>36</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:25.0%" title="可售 9套 25%"></div>
+                <div class="rb-seg rb-booked" style="width:55.6%" title="已预订 20套 56%"></div>
+                <div class="rb-seg rb-signed" style="width:19.4%" title="已签约 7套 19%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 9（25%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 20（56%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 7（19%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">75.0%</span></td>
+          <td>65464.51</td>
+        </tr><tr>
+          <td><strong>2-5#住宅楼</strong></td>
+          <td>36</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:63.9%" title="可售 23套 64%"></div>
+                <div class="rb-seg rb-booked" style="width:27.8%" title="已预订 10套 28%"></div>
+                <div class="rb-seg rb-signed" style="width:8.3%" title="已签约 3套 8%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 23（64%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 10（28%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 3（8%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">36.1%</span></td>
+          <td>57338.92</td>
+        </tr><tr>
+          <td><strong>2-6#住宅楼</strong></td>
+          <td>66</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:30.3%" title="可售 20套 30%"></div>
+                <div class="rb-seg rb-booked" style="width:21.2%" title="已预订 14套 21%"></div>
+                <div class="rb-seg rb-signed" style="width:48.5%" title="已签约 32套 48%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 20（30%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 14（21%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 32（48%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">69.7%</span></td>
+          <td>58457.32</td>
+        </tr><tr>
+          <td><strong>2-7#住宅楼</strong></td>
+          <td>40</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:50.0%" title="可售 20套 50%"></div>
+                <div class="rb-seg rb-booked" style="width:25.0%" title="已预订 10套 25%"></div>
+                <div class="rb-seg rb-signed" style="width:25.0%" title="已签约 10套 25%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 20（50%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 10（25%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 10（25%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">50.0%</span></td>
+          <td>58177.92</td>
+        </tr><tr>
+          <td><strong>2-8#住宅楼</strong></td>
+          <td>44</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:54.5%" title="可售 24套 55%"></div>
+                <div class="rb-seg rb-booked" style="width:27.3%" title="已预订 12套 27%"></div>
+                <div class="rb-seg rb-signed" style="width:18.2%" title="已签约 8套 18%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 24（55%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 12（27%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 8（18%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">45.5%</span></td>
+          <td>58738.33</td>
+        </tr><tr>
+          <td><strong>2-9#住宅楼</strong></td>
+          <td>12</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:33.3%" title="可售 4套 33%"></div>
+                <div class="rb-seg rb-booked" style="width:16.7%" title="已预订 2套 17%"></div>
+                <div class="rb-seg rb-signed" style="width:50.0%" title="已签约 6套 50%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 4（33%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 2（17%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 6（50%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">66.7%</span></td>
+          <td>58392.55</td>
+        </tr><tr>
+          <td><strong>3-1#住宅楼</strong></td>
+          <td>69</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:92.8%" title="可售 64套 93%"></div>
+                <div class="rb-seg rb-booked" style="width:2.9%" title="已预订 2套 3%"></div>
+                <div class="rb-seg rb-signed" style="width:4.3%" title="已签约 3套 4%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 64（93%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 2（3%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 3（4%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">7.2%</span></td>
+          <td>58562.99</td>
+        </tr><tr>
+          <td><strong>3-2#住宅楼</strong></td>
+          <td>66</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:28.8%" title="可售 19套 29%"></div>
+                <div class="rb-seg rb-booked" style="width:30.3%" title="已预订 20套 30%"></div>
+                <div class="rb-seg rb-signed" style="width:40.9%" title="已签约 27套 41%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 19（29%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 20（30%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 27（41%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">71.2%</span></td>
+          <td>58821.74</td>
+        </tr><tr>
+          <td><strong>3-3#住宅楼</strong></td>
+          <td>14</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:92.9%" title="可售 13套 93%"></div>
+                <div class="rb-seg rb-booked" style="width:0.0%" title="已预订 0套 0%"></div>
+                <div class="rb-seg rb-signed" style="width:7.1%" title="已签约 1套 7%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 13（93%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 0（0%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 1（7%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">7.1%</span></td>
+          <td>57436.97</td>
+        </tr><tr>
+          <td><strong>3-4#住宅楼</strong></td>
+          <td>18</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:61.1%" title="可售 11套 61%"></div>
+                <div class="rb-seg rb-booked" style="width:11.1%" title="已预订 2套 11%"></div>
+                <div class="rb-seg rb-signed" style="width:27.8%" title="已签约 5套 28%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 11（61%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 2（11%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 5（28%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">38.9%</span></td>
+          <td>58919.80</td>
+        </tr><tr>
+          <td><strong>3-5#住宅楼</strong></td>
+          <td>44</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:70.5%" title="可售 31套 70%"></div>
+                <div class="rb-seg rb-booked" style="width:6.8%" title="已预订 3套 7%"></div>
+                <div class="rb-seg rb-signed" style="width:22.7%" title="已签约 10套 23%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 31（70%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 3（7%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 10（23%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">29.5%</span></td>
+          <td>58853.56</td>
+        </tr><tr>
+          <td><strong>3-6#住宅楼</strong></td>
+          <td>44</td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:56.8%" title="可售 25套 57%"></div>
+                <div class="rb-seg rb-booked" style="width:9.1%" title="已预订 4套 9%"></div>
+                <div class="rb-seg rb-signed" style="width:34.1%" title="已签约 15套 34%"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%" title="不可售 0套 0%"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 25（57%）</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 4（9%）</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 15（34%）</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0（0%）</span>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge badge-sold">43.2%</span></td>
+          <td>57897.01</td>
+        </tr>
+        <tr>
+          <td><strong>合计</strong></td>
+          <td><strong>647</strong></td>
+          <td>
+            <div class="ratio-bar-wrap">
+              <div class="ratio-bar">
+                <div class="rb-seg rb-avail"  style="width:52.2%" title="可售"></div>
+                <div class="rb-seg rb-booked" style="width:21.9%"    title="已预订"></div>
+                <div class="rb-seg rb-signed" style="width:25.8%"    title="已签约"></div>
+                <div class="rb-seg rb-unavail"style="width:0.0%"title="不可售"></div>
+                <div class="rb-seg rb-other"  style="width:0.0%" title="其他"></div>
+              </div>
+              <div class="ratio-labels">
+                <span class="rl-item"><span class="rl-dot rl-avail"></span>可售 338</span>
+                <span class="rl-item"><span class="rl-dot rl-booked"></span>已预订 142</span>
+                <span class="rl-item"><span class="rl-dot rl-signed"></span>已签约 167</span>
+                <span class="rl-item"><span class="rl-dot rl-unavail"></span>不可售 0</span>
+              </div>
+            </div>
+          </td>
+          <td><strong>47.8%</strong></td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 各楼栋楼盘表 -->
+    <div class="building-card" id="bld-2-6#住宅楼">
+      <div class="building-header">
+        <div class="bld-title">
+          <span class="bld-name">2-6#住宅楼</span>
+          <span class="bld-meta">批准套数: 66 &nbsp;|&nbsp; 均价: 58457.32 元/㎡ &nbsp;|&nbsp; 状态: 正在预售</span>
+        </div>
+        <div class="bld-stats">
+          <div class="stat-pill pill-available">可售 20</div>
+          <div class="stat-pill pill-booked">已预订 14</div>
+          <div class="stat-pill pill-signed">已签约 32</div>
+          <div class="stat-pill pill-sold">已出售 69.7%</div>
+        </div>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-seg seg-available" style="width:30.3%" title="可售 20套"></div>
+        <div class="progress-seg seg-booked"    style="width:21.2%"    title="已预订 14套"></div>
+        <div class="progress-seg seg-signed"    style="width:48.5%"    title="已签约 32套"></div>
+        <div class="progress-seg seg-unavail"   style="width:0.0%"   title="不可售 0套"></div>
+        <div class="progress-seg seg-other"     style="width:0.0%"     title="其他"></div>
+      </div>
+      
+      <div class="floor-table-wrap">
+        <table class="floor-table">
+          <thead><tr><th class="th-floor">楼层</th><th class="th-rooms">各楼层房间状态</th></tr></thead>
+          <tbody>
+                <tr>
+                  <td class="floor-label">11层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-1101 - 已预订">一单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1102 - 可售">一单元-1102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-1101 - 可售">三单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-1102 - 可售">三单元-1102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1101 - 可售">二单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1102 - 可售">二单元-1102</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">10层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1001 - 可售">一单元-1001</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1002 - 可售">一单元-1002</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-1001 - 网上联机备案">三单元-1001</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-1002 - 网上联机备案">三单元-1002</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1001 - 可售">二单元-1001</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-1002 - 已签约">二单元-1002</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">9层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-901 - 已签约">一单元-901</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-902 - 已签约">一单元-902</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-901 - 已预订">三单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-902 - 可售">三单元-902</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-901 - 已预订">二单元-901</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-902 - 已签约">二单元-902</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">8层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-801 - 已签约">一单元-801</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-802 - 已签约">一单元-802</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-801 - 网上联机备案">三单元-801</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-802 - 已预订">三单元-802</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-801 - 网上联机备案">二单元-801</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-802 - 已签约">二单元-802</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">7层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-701 - 已预订">一单元-701</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-702 - 已签约">一单元-702</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="三单元-701 - 已签约">三单元-701</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="三单元-702 - 已签约">三单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-701 - 网上联机备案">二单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-702 - 网上联机备案">二单元-702</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">6层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-601 - 已预订">一单元-601</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-602 - 已签约">一单元-602</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-601 - 网上联机备案">三单元-601</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="三单元-602 - 已签约">三单元-602</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-601 - 已签约">二单元-601</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-602 - 已预订">二单元-602</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">5层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-501 - 已签约">一单元-501</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-502 - 已签约">一单元-502</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-501 - 网上联机备案">三单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-502 - 网上联机备案">三单元-502</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-501 - 已签约">二单元-501</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-502 - 已签约">二单元-502</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">4层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-401 - 已预订">一单元-401</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-402 - 已预订">一单元-402</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-401 - 已预订">三单元-401</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="三单元-402 - 已签约">三单元-402</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-401 - 已签约">二单元-401</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-402 - 已预订">二单元-402</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">3层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-301 - 已签约">一单元-301</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-302 - 已签约">一单元-302</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-301 - 网上联机备案">三单元-301</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-302 - 已预订">三单元-302</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-301 - 可售">二单元-301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-302 - 可售">二单元-302</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">2层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-201 - 可售">一单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-202 - 可售">一单元-202</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-201 - 已预订">三单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-202 - 可售">三单元-202</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-201 - 已签约">二单元-201</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-202 - 已预订">二单元-202</div></td>
+                </tr>
+                <tr>
+                  <td class="floor-label">1层</td>
+                  <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-101 - 可售">一单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-102 - 可售">一单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-101 - 可售">三单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-102 - 可售">三单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-101 - 可售">二单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-102 - 可售">二单元-102</div></td>
+                </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+</div>
+
+<div class="footer">
+  数据来源：北京市住房和城乡建设委员会官网 &nbsp;|&nbsp; 抓取时间：2026年04月17日 11:27:54<br>
+  仅供参考，以官网实时数据为准
+</div>
+
+</body>
+</html>

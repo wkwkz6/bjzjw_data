@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>星寰时代</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(160deg, #fdf6f0 0%, #faf0f4 50%, #f0f4fa 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  color: #3d3030;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.top-bar {
+  background: linear-gradient(135deg, #f7e8e8 0%, #f5e0ec 50%, #e8e4f5 100%);
+  color: #3d3030;
+  padding: 16px 16px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 16px rgba(180,140,140,0.12);
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.top-bar h1 { 
+  font-size: 20px; 
+  font-weight: 800; 
+  margin-bottom: 6px;
+  color: #5c3d4a;
+  text-shadow: none;
+  letter-spacing: 1px;
+}
+.top-bar .meta { 
+  font-size: 13px; 
+  opacity: 0.95;
+  background: rgba(255,255,255,0.55);
+  color: #7a5060;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  margin-top: 4px;
+}
+.top-bar .update-time { 
+  font-size: 12px; 
+  opacity: 0.85; 
+  text-align: right;
+  background: rgba(255,255,255,0.55);
+  color: #8a6a72;
+  padding: 5px 12px;
+  border-radius: 20px;
+  display: inline-block;
+  align-self: flex-start;
+  margin-left: 12px;
+}
+.container { padding: 16px 12px 24px; max-width: 100%; }
+.overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.ov-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 14px 8px;
+  box-shadow: 0 3px 10px rgba(160,120,130,0.08);
+  text-align: center;
+  border: 1px solid rgba(220,200,210,0.4);
+  position: relative;
+  overflow: hidden;
+}
+.ov-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+.ov-card.ov-total::before { background: linear-gradient(90deg, #c5b4e3, #b8a4d8); }
+.ov-card.ov-avail::before { background: linear-gradient(90deg, #a8c5b5, #b8d4c4); }
+.ov-card.ov-booked::before { background: linear-gradient(90deg, #e8b4c0, #dda0b0); }
+.ov-card.ov-signed::before { background: linear-gradient(90deg, #e8a090, #d49080); }
+.ov-card.ov-sold::before { background: linear-gradient(90deg, #d4b8cc, #c8a8c0); }
+.ov-card.ov-unavail::before { background: linear-gradient(90deg, #c8c4c0, #d8d4d0); }
+.ov-card .ov-num { font-size: 24px; font-weight: 900; line-height: 1.2; }
+.ov-card.ov-total .ov-num { color: #8b74b8; }
+.ov-card.ov-avail .ov-num { color: #6a9e88; }
+.ov-card.ov-booked .ov-num { color: #c47888; }
+.ov-card.ov-signed .ov-num { color: #c07060; }
+.ov-card.ov-sold .ov-num { color: #a07898; }
+.ov-card.ov-unavail .ov-num { color: #9a9490; }
+.ov-card .ov-label { font-size: 12px; color: #8a7878; margin-top: 6px; font-weight: 500; }
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #5c3d4a;
+  margin: 20px 0 12px;
+  padding: 0;
+  border-left: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  background: linear-gradient(180deg, #e8a8b8, #c5b4e3);
+  border-radius: 3px;
+}
+.building-card {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px rgba(160,120,130,0.1);
+  margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(220,200,210,0.5);
+}
+.building-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #ede0f0 0%, #e8d8ec 100%);
+  color: #5c3d4a;
+  cursor: pointer;
+}
+.bld-name { font-size: 16px; font-weight: 700; flex: 1; color: #5c3d4a; }
+.bld-stats { display: flex; gap: 8px; margin-right: 10px; }
+.stat-pill {
+  padding: 4px 9px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.8);
+  color: #5c3d4a;
+  background: rgba(255,255,255,0.5);
+}
+.pill-available { background: rgba(168,197,181,0.4); border-color: rgba(106,158,136,0.5); color: #4a7860; }
+.pill-booked { background: rgba(232,180,192,0.4); border-color: rgba(196,120,136,0.5); color: #9a5060; }
+.pill-signed { background: rgba(224,160,144,0.4); border-color: rgba(192,112,96,0.5); color: #904838; }
+.pill-sold { background: rgba(212,184,204,0.4); border-color: rgba(160,120,152,0.5); color: #7a4870; }
+.toggle-arrow {
+  font-size: 18px;
+  transition: transform 0.3s;
+}
+.toggle-arrow.open { transform: rotate(180deg); }
+.mobile-floor-container {
+  display: none;
+  padding: 12px 14px;
+  background: #fdf8fa;
+}
+.ratio-display {
+  text-align: center;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+}
+.sold-highlight {
+  background: linear-gradient(135deg, #d4909e 0%, #c07898 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 800;
+  font-size: 18px;
+}
+.floor-table-wrap { overflow-x: auto; }
+.floor-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.floor-table th {
+  background: linear-gradient(135deg, #f5f0f4, #ede8f0);
+  color: #7a6070;
+  font-size: 13px;
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e0d8e4;
+  font-weight: 600;
+}
+.floor-label {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #8a7878;
+  white-space: nowrap;
+  vertical-align: top;
+  border-bottom: 1px solid #f0eaee;
+  font-weight: 500;
+  width: 60px;
+}
+.rooms-td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #f0eaee;
+}
+.room-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 30px;
+  margin: 3px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+.diff-section {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px rgba(160,120,130,0.1);
+  margin-bottom: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(220,200,210,0.5);
+}
+.diff-title {
+  background: linear-gradient(135deg, #f5e0e8 0%, #ede4f5 100%);
+  color: #5c3d4a;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.diff-badges {
+  display: flex;
+  gap: 10px;
+  padding: 14px 18px;
+  flex-wrap: wrap;
+}
+.diff-badge {
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.8);
+  color: #5c3d4a;
+}
+.db-booked { background: linear-gradient(135deg, #f0d0da, #e8c0cc); }
+.db-signed { background: linear-gradient(135deg, #f0d4c8, #e8c4b4); }
+.db-online { background: linear-gradient(135deg, #ddd0f0, #d0c4e8); }
+.db-update { background: linear-gradient(135deg, #d0d8f0, #c4cce8); }
+.db-other { background: rgba(210,200,200,0.6); }
+.summary-table-wrap {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 3px 12px rgba(160,120,130,0.1);
+  margin-bottom: 18px;
+  overflow: hidden;
+  padding: 14px;
+  border: 1px solid rgba(220,200,210,0.5);
+}
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.summary-table th {
+  background: linear-gradient(135deg, #ede0f0 0%, #e4d8ec 100%);
+  color: #7a5a70;
+  padding: 12px 6px;
+  text-align: center;
+  font-weight: 700;
+  border: none;
+  font-size: 11px;
+}
+.summary-table th:first-child { border-top-left-radius: 10px; }
+.summary-table th:last-child { border-top-right-radius: 10px; }
+.summary-table td {
+  padding: 12px 6px;
+  text-align: center;
+  border-bottom: 1px solid #f5f5f5;
+  font-weight: 700;
+}
+.td-bname {
+  color: #5c3d4a;
+  font-weight: 700 !important;
+  font-size: 13px;
+  text-align: left !important;
+}
+.td-num { color: #7a7070; }
+.td-avail { color: #6a9e88 !important; }
+.td-booked { color: #c47888 !important; }
+.td-signed { color: #c07060 !important; }
+.td-unavail { color: #9a9490 !important; }
+.td-ratio {
+  color: #a07898 !important;
+  font-size: 12px;
+  padding: 12px 6px !important;
+  display: table-cell;
+  vertical-align: middle;
+  font-weight: 700;
+}
+.changes-list {
+  padding: 0 18px 18px;
+}
+.change-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+.change-item:last-child { border-bottom: none; }
+.change-room {
+  font-size: 15px;
+  font-weight: 600;
+  color: #5c3d4a;
+}
+.change-building {
+  background: linear-gradient(135deg, #ede0f0, #e4d4ec);
+  color: #7a5a70;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  margin-right: 8px;
+  font-weight: 600;
+}
+.change-floor {
+  color: #888;
+  font-size: 14px;
+  margin-right: 6px;
+}
+.change-rno {
+  color: #5c3d4a;
+  font-size: 16px;
+  font-weight: 700;
+}
+.change-stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+.change-tag {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 10px;
+  color: #5c3d4a;
+}
+.chg-booked { background: linear-gradient(135deg, #f0d0da, #e8c0cc); }
+.chg-signed { background: linear-gradient(135deg, #f0d4c8, #e8c4b4); }
+.chg-online { background: linear-gradient(135deg, #ddd0f0, #d0c4e8); }
+.chg-update { background: linear-gradient(135deg, #d0d8f0, #c4cce8); }
+.chg-other { background: #d8d0d0; }
+.change-arrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #999;
+  font-weight: 600;
+}
+.color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.5);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+.change-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #7a7070;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.footer {
+  text-align: center;
+  color: #b0909a;
+  font-size: 12px;
+  padding: 24px 16px 40px;
+  font-weight: 400;
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div>
+    <h1>🏢 星寰时代</h1>
+    <div class="meta"></div>
+  </div>
+  <div class="update-time">更新: 2026年05月25日</div>
+</div>
+
+<div class="container">
+  <div class="overview">
+    <div class="ov-card ov-total">
+      <div class="ov-num">647</div>
+      <div class="ov-label">总房间</div>
+    </div>
+    <div class="ov-card ov-avail">
+      <div class="ov-num">293</div>
+      <div class="ov-label">可售</div>
+    </div>
+    <div class="ov-card ov-booked">
+      <div class="ov-num">131</div>
+      <div class="ov-label">预订</div>
+    </div>
+    <div class="ov-card ov-signed">
+      <div class="ov-num">223</div>
+      <div class="ov-label">签约</div>
+    </div>
+    <div class="ov-card ov-sold">
+      <div class="ov-num">354</div>
+      <div class="ov-label">已售（预订+签约）54.7%</div>
+    </div>
+    <div class="ov-card ov-unavail">
+      <div class="ov-num">0</div>
+      <div class="ov-label">不可售</div>
+    </div>
+  </div>
+  
+            <div class="diff-section">
+                <div class="diff-title">📊 变动统计</div>
+                <div class="diff-badges"><div class="diff-badge db-booked">预订+1</div><div class="diff-badge db-signed">签约+6</div></div>
+                <div class="changes-list">
+                    
+            <div class="change-item">
+                <div class="change-room">
+                    <span class="change-building">2-3#住宅楼</span>
+                    <span class="change-floor">5层</span>
+                    <span class="change-rno">一单元-502</span>
+                </div>
+                <div class="change-stats">
+                    <span class="change-tag chg-signed">新增签约</span>
+                    <div class="change-arrow">
+                        <span class="change-status"><span class="color-dot" style="background:#ffcc99"></span>已预订</span>
+                        <span>→</span>
+                        <span class="change-status"><span class="color-dot" style="background:#ff0000"></span>已签约</span>
+                    </div>
+                </div>
+            </div>
+            <div class="change-item">
+                <div class="change-room">
+                    <span class="change-building">2-5#住宅楼</span>
+                    <span class="change-floor">5层</span>
+                    <span class="change-rno">一单元-501</span>
+                </div>
+                <div class="change-stats">
+                    <span class="change-tag chg-booked">预订</span>
+                    <div class="change-arrow">
+                        <span class="change-status"><span class="color-dot" style="background:#33cc00"></span>可售</span>
+                        <span>→</span>
+                        <span class="change-status"><span class="color-dot" style="background:#ffcc99"></span>已预订</span>
+                    </div>
+                </div>
+            </div>
+            <div class="change-item">
+                <div class="change-room">
+                    <span class="change-building">2-5#住宅楼</span>
+                    <span class="change-floor">3层</span>
+                    <span class="change-rno">二单元-301</span>
+                </div>
+                <div class="change-stats">
+                    <span class="change-tag chg-signed">新增签约</span>
+                    <div class="change-arrow">
+                        <span class="change-status"><span class="color-dot" style="background:#ffcc99"></span>已预订</span>
+                        <span>→</span>
+                        <span class="change-status"><span class="color-dot" style="background:#ff0000"></span>已签约</span>
+                    </div>
+                </div>
+            </div>
+            <div class="change-item">
+                <div class="change-room">
+                    <span class="change-building">2-5#住宅楼</span>
+                    <span class="change-floor">3层</span>
+                    <span class="change-rno">一单元-301</span>
+                </div>
+                <div class="change-stats">
+                    <span class="change-tag chg-signed">新增签约</span>
+                    <div class="change-arrow">
+                        <span class="change-status"><span class="color-dot" style="background:#ffcc99"></span>已预订</span>
+                        <span>→</span>
+                        <span class="change-status"><span class="color-dot" style="background:#ff0000"></span>已签约</span>
+                    </div>
+                </div>
+            </div>
+            <div class="change-item">
+                <div class="change-room">
+                    <span class="change-building">2-6#住宅楼</span>
+                    <span class="change-floor">7层</span>
+                    <span class="change-rno">一单元-701</span>
+                </div>
+                <div class="change-stats">
+                    <span class="change-tag chg-signed">新增签约</span>
+                    <div class="change-arrow">
+                        <span class="change-status"><span class="color-dot" style="background:#ffcc99"></span>已预订</span>
+                        <span>→</span>
+                        <span class="change-status"><span class="color-dot" style="background:#ff0000"></span>已签约</span>
+                    </div>
+                </div>
+            </div>
+            <div class="change-item">
+                <div class="change-room">
+                    <span class="change-building">2-8#住宅楼</span>
+                    <span class="change-floor">7层</span>
+                    <span class="change-rno">二单元-701</span>
+                </div>
+                <div class="change-stats">
+                    <span class="change-tag chg-signed">新增签约</span>
+                    <div class="change-arrow">
+                        <span class="change-status"><span class="color-dot" style="background:#ffcc99"></span>已预订</span>
+                        <span>→</span>
+                        <span class="change-status"><span class="color-dot" style="background:#ff0000"></span>已签约</span>
+                    </div>
+                </div>
+            </div>
+            <div class="change-item">
+                <div class="change-room">
+                    <span class="change-building">3-4#住宅楼</span>
+                    <span class="change-floor">6层</span>
+                    <span class="change-rno">601</span>
+                </div>
+                <div class="change-stats">
+                    <span class="change-tag chg-signed">新增签约</span>
+                    <div class="change-arrow">
+                        <span class="change-status"><span class="color-dot" style="background:#ffcc99"></span>已预订</span>
+                        <span>→</span>
+                        <span class="change-status"><span class="color-dot" style="background:#ff0000"></span>已签约</span>
+                    </div>
+                </div>
+            </div>
+                </div>
+            </div>
+  
+    <div class="section-title">📊 楼栋汇总</div>
+    <div class="summary-table-wrap">
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th>楼栋</th>
+            <th>批准</th>
+            <th>可售</th>
+            <th>预订</th>
+            <th>签约</th>
+            <th>不可售</th>
+            <th>已售</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="td-bname">2-1#住宅楼</td>
+            <td class="td-num">16</td>
+            <td class="td-num td-avail">6</td>
+            <td class="td-num td-booked">0</td>
+            <td class="td-num td-signed">10</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">62.5%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">2-2#住宅楼</td>
+            <td class="td-num">72</td>
+            <td class="td-num td-avail">28</td>
+            <td class="td-num td-booked">20</td>
+            <td class="td-num td-signed">24</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">61.1%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">2-3#住宅楼</td>
+            <td class="td-num">70</td>
+            <td class="td-num td-avail">36</td>
+            <td class="td-num td-booked">20</td>
+            <td class="td-num td-signed">14</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">48.6%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">2-4#住宅楼</td>
+            <td class="td-num">36</td>
+            <td class="td-num td-avail">8</td>
+            <td class="td-num td-booked">19</td>
+            <td class="td-num td-signed">9</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">77.8%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">2-5#住宅楼</td>
+            <td class="td-num">36</td>
+            <td class="td-num td-avail">15</td>
+            <td class="td-num td-booked">11</td>
+            <td class="td-num td-signed">10</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">58.3%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">2-6#住宅楼</td>
+            <td class="td-num">66</td>
+            <td class="td-num td-avail">16</td>
+            <td class="td-num td-booked">12</td>
+            <td class="td-num td-signed">38</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">75.8%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">2-7#住宅楼</td>
+            <td class="td-num">40</td>
+            <td class="td-num td-avail">12</td>
+            <td class="td-num td-booked">7</td>
+            <td class="td-num td-signed">21</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">70.0%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">2-8#住宅楼</td>
+            <td class="td-num">44</td>
+            <td class="td-num td-avail">22</td>
+            <td class="td-num td-booked">10</td>
+            <td class="td-num td-signed">12</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">50.0%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">2-9#住宅楼</td>
+            <td class="td-num">12</td>
+            <td class="td-num td-avail">5</td>
+            <td class="td-num td-booked">2</td>
+            <td class="td-num td-signed">5</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">58.3%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">3-1#住宅楼</td>
+            <td class="td-num">69</td>
+            <td class="td-num td-avail">63</td>
+            <td class="td-num td-booked">2</td>
+            <td class="td-num td-signed">4</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">8.7%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">3-2#住宅楼</td>
+            <td class="td-num">66</td>
+            <td class="td-num td-avail">14</td>
+            <td class="td-num td-booked">19</td>
+            <td class="td-num td-signed">33</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">78.8%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">3-3#住宅楼</td>
+            <td class="td-num">14</td>
+            <td class="td-num td-avail">12</td>
+            <td class="td-num td-booked">0</td>
+            <td class="td-num td-signed">2</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">14.3%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">3-4#住宅楼</td>
+            <td class="td-num">18</td>
+            <td class="td-num td-avail">8</td>
+            <td class="td-num td-booked">1</td>
+            <td class="td-num td-signed">9</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">55.6%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">3-5#住宅楼</td>
+            <td class="td-num">44</td>
+            <td class="td-num td-avail">28</td>
+            <td class="td-num td-booked">4</td>
+            <td class="td-num td-signed">12</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">36.4%</td>
+          </tr>
+          <tr>
+            <td class="td-bname">3-6#住宅楼</td>
+            <td class="td-num">44</td>
+            <td class="td-num td-avail">20</td>
+            <td class="td-num td-booked">4</td>
+            <td class="td-num td-signed">20</td>
+            <td class="td-num td-unavail">0</td>
+            <td class="td-ratio">54.5%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  <div class="section-title">🏗️ 各楼栋</div>
+  
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('2-1#住宅楼')">
+            <div class="bld-name">2-1#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">6</div>
+              <div class="stat-pill pill-booked">0</div>
+              <div class="stat-pill pill-signed">10</div>
+              <div class="stat-pill pill-sold">62.5%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-2-1#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">62.5%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="901 - 可售">901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="902 - 可售">902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="801 - 网上联机备案">801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="802 - 网上联机备案">802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="701 - 网上联机备案">701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="702 - 网上联机备案">702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="601 - 网上联机备案">601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="602 - 网上联机备案">602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="501 - 网上联机备案">501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="502 - 网上联机备案">502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="401 - 可售">401</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="402 - 网上联机备案">402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="301 - 可售">301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="302 - 网上联机备案">302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="201 - 可售">201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="202 - 可售">202</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('2-2#住宅楼')">
+            <div class="bld-name">2-2#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">28</div>
+              <div class="stat-pill pill-booked">20</div>
+              <div class="stat-pill pill-signed">24</div>
+              <div class="stat-pill pill-sold">61.1%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-2-2#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">61.1%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-901 - 可售">一单元-901</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-902 - 已预订">一单元-902</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-901 - 已预订">三单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-902 - 可售">三单元-902</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-901 - 已预订">二单元-901</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-902 - 已预订">二单元-902</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="四单元-901 - 可售">四单元-901</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="四单元-902 - 已预订">四单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-801 - 可售">一单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-802 - 可售">一单元-802</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="三单元-801 - 已签约">三单元-801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-802 - 网上联机备案">三单元-802</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-801 - 可售">二单元-801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-802 - 网上联机备案">二单元-802</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="四单元-801 - 已签约">四单元-801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="四单元-802 - 网上联机备案">四单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-701 - 可售">一单元-701</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-702 - 已预订">一单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-701 - 网上联机备案">三单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-702 - 网上联机备案">三单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-701 - 网上联机备案">二单元-701</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-702 - 已预订">二单元-702</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="四单元-701 - 可售">四单元-701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="四单元-702 - 可售">四单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-601 - 可售">一单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-602 - 网上联机备案">一单元-602</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-601 - 网上联机备案">三单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-602 - 网上联机备案">三单元-602</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-601 - 已预订">二单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-602 - 网上联机备案">二单元-602</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="四单元-601 - 网上联机备案">四单元-601</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="四单元-602 - 已预订">四单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-501 - 可售">一单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-502 - 网上联机备案">一单元-502</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-501 - 可售">三单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-502 - 网上联机备案">三单元-502</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-501 - 已预订">二单元-501</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-502 - 已预订">二单元-502</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="四单元-501 - 网上联机备案">四单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="四单元-502 - 网上联机备案">四单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-401 - 可售">一单元-401</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-402 - 网上联机备案">一单元-402</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-401 - 网上联机备案">三单元-401</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-402 - 已预订">三单元-402</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-401 - 网上联机备案">二单元-401</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-402 - 网上联机备案">二单元-402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="四单元-401 - 可售">四单元-401</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="四单元-402 - 已预订">四单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-301 - 可售">一单元-301</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-302 - 已预订">一单元-302</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-301 - 可售">三单元-301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-302 - 网上联机备案">三单元-302</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-301 - 网上联机备案">二单元-301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-302 - 网上联机备案">二单元-302</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="四单元-301 - 已预订">四单元-301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="四单元-302 - 可售">四单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-201 - 可售">一单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-202 - 可售">一单元-202</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-201 - 已预订">三单元-201</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-202 - 已预订">三单元-202</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-201 - 可售">二单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-202 - 可售">二单元-202</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="四单元-201 - 已预订">四单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="四单元-202 - 可售">四单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-101 - 已预订">一单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-102 - 可售">一单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-101 - 可售">三单元-101</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-102 - 已预订">三单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-101 - 可售">二单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-102 - 可售">二单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="四单元-101 - 可售">四单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="四单元-102 - 可售">四单元-102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('2-3#住宅楼')">
+            <div class="bld-name">2-3#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">36</div>
+              <div class="stat-pill pill-booked">20</div>
+              <div class="stat-pill pill-signed">14</div>
+              <div class="stat-pill pill-sold">48.6%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-2-3#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">48.6%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">18层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1801 - 可售">一单元-1801</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-1802 - 已预订">一单元-1802</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1801 - 已预订">二单元-1801</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1802 - 已预订">二单元-1802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">17层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-1701 - 网上联机备案">一单元-1701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1702 - 可售">一单元-1702</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1701 - 可售">二单元-1701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1702 - 可售">二单元-1702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">16层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-1601 - 网上联机备案">一单元-1601</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1602 - 可售">一单元-1602</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1601 - 已预订">二单元-1601</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1602 - 已预订">二单元-1602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">15层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1501 - 可售">一单元-1501</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-1502 - 已预订">一单元-1502</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1501 - 可售">二单元-1501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1502 - 可售">二单元-1502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">14层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-1401 - 网上联机备案">一单元-1401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1402 - 可售">一单元-1402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1401 - 可售">二单元-1401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1402 - 可售">二单元-1402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">13层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-1301 - 网上联机备案">一单元-1301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1302 - 可售">一单元-1302</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1301 - 可售">二单元-1301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1302 - 可售">二单元-1302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">12层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1201 - 可售">一单元-1201</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-1202 - 网上联机备案">一单元-1202</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1201 - 可售">二单元-1201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1202 - 可售">二单元-1202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">11层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-1101 - 网上联机备案">一单元-1101</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-1102 - 已预订">一单元-1102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1101 - 可售">二单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1102 - 可售">二单元-1102</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">10层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-1001 - 已预订">一单元-1001</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-1002 - 网上联机备案">一单元-1002</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1001 - 已预订">二单元-1001</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1002 - 可售">二单元-1002</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-901 - 可售">一单元-901</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-902 - 已预订">一单元-902</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-901 - 可售">二单元-901</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-902 - 已签约">二单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-801 - 可售">一单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-802 - 可售">一单元-802</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-801 - 已预订">二单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-802 - 可售">二单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-701 - 已预订">一单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-702 - 网上联机备案">一单元-702</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-701 - 已预订">二单元-701</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-702 - 已预订">二单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-601 - 可售">一单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-602 - 网上联机备案">一单元-602</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-601 - 已预订">二单元-601</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-602 - 已预订">二单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-501 - 已预订">一单元-501</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-502 - 已签约">一单元-502</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-501 - 已预订">二单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-502 - 网上联机备案">二单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-401 - 可售">一单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-402 - 可售">一单元-402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-401 - 可售">二单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-402 - 可售">二单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-301 - 可售">一单元-301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-302 - 可售">一单元-302</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-301 - 网上联机备案">二单元-301</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-302 - 已预订">二单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-201 - 网上联机备案">一单元-201</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-202 - 已预订">一单元-202</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-201 - 可售">二单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-202 - 可售">二单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-101 - 可售">一单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-102 - 可售">一单元-102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('2-4#住宅楼')">
+            <div class="bld-name">2-4#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">8</div>
+              <div class="stat-pill pill-booked">19</div>
+              <div class="stat-pill pill-signed">9</div>
+              <div class="stat-pill pill-sold">77.8%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-2-4#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">77.8%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">18层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1801 - 已预订">1801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="1802 - 网上联机备案">1802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">17层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="1701 - 网上联机备案">1701</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1702 - 已预订">1702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">16层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="1601 - 可售">1601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="1602 - 网上联机备案">1602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">15层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1501 - 已预订">1501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="1502 - 网上联机备案">1502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">14层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1401 - 已预订">1401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="1402 - 可售">1402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">13层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1301 - 已预订">1301</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1302 - 已预订">1302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">12层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="1201 - 网上联机备案">1201</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1202 - 已预订">1202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">11层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1101 - 已预订">1101</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1102 - 已预订">1102</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">10层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="1001 - 网上联机备案">1001</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="1002 - 已预订">1002</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="901 - 网上联机备案">901</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="902 - 网上联机备案">902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="801 - 可售">801</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="802 - 已预订">802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="701 - 可售">701</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="702 - 已预订">702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="601 - 可售">601</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="602 - 已预订">602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="501 - 可售">501</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="502 - 已预订">502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="401 - 可售">401</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="402 - 已预订">402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="301 - 已预订">301</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="302 - 已预订">302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="201 - 已预订">201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="202 - 可售">202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="101 - 已预订">101</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="102 - 已签约">102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('2-5#住宅楼')">
+            <div class="bld-name">2-5#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">15</div>
+              <div class="stat-pill pill-booked">11</div>
+              <div class="stat-pill pill-signed">10</div>
+              <div class="stat-pill pill-sold">58.3%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-2-5#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">58.3%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-901 - 网上联机备案">一单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-902 - 可售">一单元-902</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-901 - 已预订">二单元-901</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-902 - 已预订">二单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-801 - 可售">一单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-802 - 可售">一单元-802</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-801 - 已预订">二单元-801</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-802 - 已预订">二单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-701 - 可售">一单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-702 - 网上联机备案">一单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-701 - 网上联机备案">二单元-701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-702 - 可售">二单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-601 - 可售">一单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-602 - 网上联机备案">一单元-602</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-601 - 网上联机备案">二单元-601</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-602 - 可售">二单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-501 - 已预订">一单元-501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-502 - 可售">一单元-502</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-501 - 网上联机备案">二单元-501</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-502 - 已预订">二单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-401 - 可售">一单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-402 - 可售">一单元-402</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-401 - 已签约">二单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-402 - 可售">二单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-301 - 已签约">一单元-301</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-302 - 已预订">一单元-302</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-301 - 已签约">二单元-301</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-302 - 已预订">二单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-201 - 可售">一单元-201</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-202 - 网上联机备案">一单元-202</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-201 - 已预订">二单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-202 - 可售">二单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-101 - 已预订">一单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-102 - 可售">一单元-102</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-101 - 已预订">二单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-102 - 可售">二单元-102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('2-6#住宅楼')">
+            <div class="bld-name">2-6#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">16</div>
+              <div class="stat-pill pill-booked">12</div>
+              <div class="stat-pill pill-signed">38</div>
+              <div class="stat-pill pill-sold">75.8%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-2-6#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">75.8%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">11层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-1101 - 已预订">一单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1102 - 可售">一单元-1102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-1101 - 可售">三单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-1102 - 可售">三单元-1102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1101 - 可售">二单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1102 - 可售">二单元-1102</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">10层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-1001 - 已签约">一单元-1001</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1002 - 可售">一单元-1002</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-1001 - 网上联机备案">三单元-1001</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-1002 - 网上联机备案">三单元-1002</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-1001 - 已签约">二单元-1001</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-1002 - 网上联机备案">二单元-1002</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-901 - 网上联机备案">一单元-901</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-902 - 网上联机备案">一单元-902</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-901 - 已预订">三单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-902 - 可售">三单元-902</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-901 - 已预订">二单元-901</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-902 - 网上联机备案">二单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-801 - 网上联机备案">一单元-801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-802 - 网上联机备案">一单元-802</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-801 - 网上联机备案">三单元-801</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-802 - 已预订">三单元-802</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-801 - 网上联机备案">二单元-801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-802 - 网上联机备案">二单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-701 - 已签约">一单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-702 - 网上联机备案">一单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-701 - 网上联机备案">三单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-702 - 网上联机备案">三单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-701 - 网上联机备案">二单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-702 - 网上联机备案">二单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-601 - 网上联机备案">一单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-602 - 网上联机备案">一单元-602</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-601 - 网上联机备案">三单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-602 - 网上联机备案">三单元-602</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-601 - 网上联机备案">二单元-601</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-602 - 已签约">二单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-501 - 网上联机备案">一单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-502 - 网上联机备案">一单元-502</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-501 - 网上联机备案">三单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-502 - 网上联机备案">三单元-502</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-501 - 网上联机备案">二单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-502 - 网上联机备案">二单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-401 - 已预订">一单元-401</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-402 - 已预订">一单元-402</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-401 - 网上联机备案">三单元-401</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-402 - 网上联机备案">三单元-402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-401 - 可售">二单元-401</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-402 - 已预订">二单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-301 - 网上联机备案">一单元-301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-302 - 网上联机备案">一单元-302</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-301 - 网上联机备案">三单元-301</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-302 - 已预订">三单元-302</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-301 - 已预订">二单元-301</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-302 - 已签约">二单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-201 - 已预订">一单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-202 - 可售">一单元-202</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-201 - 已预订">三单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-202 - 可售">三单元-202</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-201 - 网上联机备案">二单元-201</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-202 - 已预订">二单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-101 - 可售">一单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-102 - 可售">一单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-101 - 可售">三单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-102 - 可售">三单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-101 - 可售">二单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-102 - 可售">二单元-102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('2-7#住宅楼')">
+            <div class="bld-name">2-7#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">12</div>
+              <div class="stat-pill pill-booked">7</div>
+              <div class="stat-pill pill-signed">21</div>
+              <div class="stat-pill pill-sold">70.0%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-2-7#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">70.0%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">10层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1001 - 可售">一单元-1001</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1002 - 可售">一单元-1002</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1001 - 可售">二单元-1001</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1002 - 已预订">二单元-1002</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-901 - 已预订">一单元-901</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-902 - 已签约">一单元-902</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-901 - 已签约">二单元-901</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-902 - 已预订">二单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-801 - 网上联机备案">一单元-801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-802 - 网上联机备案">一单元-802</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-801 - 网上联机备案">二单元-801</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-802 - 已预订">二单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-701 - 网上联机备案">一单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-702 - 网上联机备案">一单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-701 - 网上联机备案">二单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-702 - 网上联机备案">二单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-601 - 网上联机备案">一单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-602 - 网上联机备案">一单元-602</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-601 - 已签约">二单元-601</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-602 - 已签约">二单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-501 - 网上联机备案">一单元-501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-502 - 可售">一单元-502</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-501 - 网上联机备案">二单元-501</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-502 - 已签约">二单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-401 - 已签约">一单元-401</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-402 - 网上联机备案">一单元-402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-401 - 可售">二单元-401</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-402 - 网上联机备案">二单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-301 - 已预订">一单元-301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-302 - 网上联机备案">一单元-302</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-301 - 已预订">二单元-301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-302 - 可售">二单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-201 - 已预订">一单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-202 - 可售">一单元-202</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-201 - 可售">二单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-202 - 可售">二单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-101 - 可售">一单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-102 - 可售">一单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-101 - 可售">二单元-101</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-102 - 网上联机备案">二单元-102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('2-8#住宅楼')">
+            <div class="bld-name">2-8#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">22</div>
+              <div class="stat-pill pill-booked">10</div>
+              <div class="stat-pill pill-signed">12</div>
+              <div class="stat-pill pill-sold">50.0%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-2-8#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">50.0%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">11层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1101 - 可售">一单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1102 - 可售">一单元-1102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1101 - 可售">二单元-1101</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1102 - 已预订">二单元-1102</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">10层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1001 - 可售">一单元-1001</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-1002 - 已预订">一单元-1002</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1001 - 可售">二单元-1001</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1002 - 可售">二单元-1002</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-901 - 已预订">一单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-902 - 可售">一单元-902</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-901 - 网上联机备案">二单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-902 - 可售">二单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-801 - 网上联机备案">一单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-802 - 可售">一单元-802</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-801 - 已预订">二单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-802 - 可售">二单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-701 - 网上联机备案">一单元-701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-702 - 可售">一单元-702</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-701 - 已签约">二单元-701</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-702 - 已预订">二单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-601 - 网上联机备案">一单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-602 - 网上联机备案">一单元-602</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-601 - 已预订">二单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-602 - 网上联机备案">二单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-501 - 可售">一单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-502 - 网上联机备案">一单元-502</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-501 - 网上联机备案">二单元-501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-502 - 可售">二单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-401 - 可售">一单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-402 - 可售">一单元-402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-401 - 可售">二单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-402 - 可售">二单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-301 - 网上联机备案">一单元-301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-302 - 网上联机备案">一单元-302</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-301 - 可售">二单元-301</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-302 - 已预订">二单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-201 - 可售">一单元-201</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-202 - 网上联机备案">一单元-202</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-201 - 已预订">二单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-202 - 可售">二单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-101 - 可售">一单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-102 - 可售">一单元-102</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-101 - 已预订">二单元-101</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-102 - 已预订">二单元-102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('2-9#住宅楼')">
+            <div class="bld-name">2-9#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">5</div>
+              <div class="stat-pill pill-booked">2</div>
+              <div class="stat-pill pill-signed">5</div>
+              <div class="stat-pill pill-sold">58.3%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-2-9#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">58.3%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="601 - 可售">601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="602 - 网上联机备案">602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="501 - 可售">501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="502 - 网上联机备案">502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="401 - 可售">401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="402 - 可售">402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="301 - 可售">301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="302 - 网上联机备案">302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="201 - 已预订">201</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="202 - 网上联机备案">202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="101 - 已预订">101</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="102 - 网上联机备案">102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('3-1#住宅楼')">
+            <div class="bld-name">3-1#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">63</div>
+              <div class="stat-pill pill-booked">2</div>
+              <div class="stat-pill pill-signed">4</div>
+              <div class="stat-pill pill-sold">8.7%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-3-1#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">8.7%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">18层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1801 - 可售">一单元-1801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1802 - 可售">一单元-1802</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1801 - 已预订">二单元-1801</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1802 - 已预订">二单元-1802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">17层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1701 - 可售">一单元-1701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1702 - 可售">一单元-1702</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1701 - 可售">二单元-1701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1702 - 可售">二单元-1702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">16层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1601 - 可售">一单元-1601</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1602 - 可售">一单元-1602</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1601 - 可售">二单元-1601</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1602 - 可售">二单元-1602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">15层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1501 - 可售">一单元-1501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1502 - 可售">一单元-1502</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1501 - 可售">二单元-1501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1502 - 可售">二单元-1502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">14层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1401 - 可售">一单元-1401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1402 - 可售">一单元-1402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1401 - 可售">二单元-1401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1402 - 可售">二单元-1402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">13层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1301 - 可售">一单元-1301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1302 - 可售">一单元-1302</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1301 - 可售">二单元-1301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1302 - 可售">二单元-1302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">12层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1201 - 可售">一单元-1201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1202 - 可售">一单元-1202</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1201 - 可售">二单元-1201</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-1202 - 网上联机备案">二单元-1202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">11层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1101 - 可售">一单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1102 - 可售">一单元-1102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1101 - 可售">二单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1102 - 可售">二单元-1102</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">10层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1001 - 可售">一单元-1001</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1002 - 可售">一单元-1002</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1001 - 可售">二单元-1001</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1002 - 可售">二单元-1002</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-901 - 可售">一单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-902 - 可售">一单元-902</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-901 - 可售">二单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-902 - 可售">二单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-801 - 可售">一单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-802 - 可售">一单元-802</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-801 - 可售">二单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-802 - 可售">二单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-701 - 可售">一单元-701</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-702 - 已签约">一单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-701 - 网上联机备案">二单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-702 - 网上联机备案">二单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-601 - 可售">一单元-601</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-602 - 可售">一单元-602</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-601 - 可售">二单元-601</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-602 - 可售">二单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-501 - 可售">一单元-501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-502 - 可售">一单元-502</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-501 - 可售">二单元-501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-502 - 可售">二单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-401 - 可售">一单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-402 - 可售">一单元-402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-401 - 可售">二单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-402 - 可售">二单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-301 - 可售">一单元-301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-302 - 可售">一单元-302</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-301 - 可售">二单元-301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-302 - 可售">二单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-201 - 可售">一单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-202 - 可售">一单元-202</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-201 - 可售">二单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-202 - 可售">二单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-101 - 可售">一单元-101</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('3-2#住宅楼')">
+            <div class="bld-name">3-2#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">14</div>
+              <div class="stat-pill pill-booked">19</div>
+              <div class="stat-pill pill-signed">33</div>
+              <div class="stat-pill pill-sold">78.8%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-3-2#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">78.8%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">11层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1101 - 可售">一单元-1101</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-1102 - 已预订">一单元-1102</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-1101 - 已预订">三单元-1101</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-1102 - 网上联机备案">三单元-1102</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-1101 - 网上联机备案">二单元-1101</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1102 - 已预订">二单元-1102</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">10层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-1001 - 网上联机备案">一单元-1001</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-1002 - 已预订">一单元-1002</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-1001 - 已预订">三单元-1001</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-1002 - 网上联机备案">三单元-1002</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1001 - 已预订">二单元-1001</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1002 - 已预订">二单元-1002</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-901 - 可售">一单元-901</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-902 - 已预订">一单元-902</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-901 - 网上联机备案">三单元-901</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-902 - 网上联机备案">三单元-902</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-901 - 网上联机备案">二单元-901</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-902 - 网上联机备案">二单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-801 - 已预订">一单元-801</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="一单元-802 - 已签约">一单元-802</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-801 - 网上联机备案">三单元-801</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-802 - 已预订">三单元-802</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-801 - 网上联机备案">二单元-801</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-802 - 已签约">二单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-701 - 已预订">一单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-702 - 网上联机备案">一单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-701 - 网上联机备案">三单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-702 - 网上联机备案">三单元-702</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-701 - 网上联机备案">二单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-702 - 网上联机备案">二单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-601 - 网上联机备案">一单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-602 - 网上联机备案">一单元-602</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-601 - 网上联机备案">三单元-601</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-602 - 已预订">三单元-602</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-601 - 网上联机备案">二单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-602 - 网上联机备案">二单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-501 - 网上联机备案">一单元-501</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-502 - 已预订">一单元-502</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="三单元-501 - 网上联机备案">三单元-501</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-502 - 已预订">三单元-502</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-501 - 网上联机备案">二单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-502 - 网上联机备案">二单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-401 - 已预订">一单元-401</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-402 - 网上联机备案">一单元-402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-401 - 可售">三单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-402 - 可售">三单元-402</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-401 - 网上联机备案">二单元-401</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-402 - 网上联机备案">二单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-301 - 已预订">一单元-301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-302 - 可售">一单元-302</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="三单元-301 - 已签约">三单元-301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-302 - 可售">三单元-302</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-301 - 已签约">二单元-301</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-302 - 已签约">二单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-201 - 已预订">一单元-201</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-202 - 已预订">一单元-202</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="三单元-201 - 已预订">三单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-202 - 可售">三单元-202</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-201 - 网上联机备案">二单元-201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-202 - 可售">二单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-101 - 可售">一单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-102 - 可售">一单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-101 - 可售">三单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="三单元-102 - 可售">三单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-101 - 可售">二单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-102 - 可售">二单元-102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('3-3#住宅楼')">
+            <div class="bld-name">3-3#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">12</div>
+              <div class="stat-pill pill-booked">0</div>
+              <div class="stat-pill pill-signed">2</div>
+              <div class="stat-pill pill-sold">14.3%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-3-3#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">14.3%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="701 - 可售">701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="702 - 可售">702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="601 - 可售">601</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="602 - 可售">602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="501 - 可售">501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="502 - 可售">502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="401 - 可售">401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="402 - 可售">402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="301 - 网上联机备案">301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="302 - 可售">302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="201 - 网上联机备案">201</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="202 - 可售">202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="101 - 可售">101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="102 - 可售">102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('3-4#住宅楼')">
+            <div class="bld-name">3-4#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">8</div>
+              <div class="stat-pill pill-booked">1</div>
+              <div class="stat-pill pill-signed">9</div>
+              <div class="stat-pill pill-sold">55.6%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-3-4#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">55.6%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="901 - 可售">901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="902 - 可售">902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="801 - 网上联机备案">801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="802 - 可售">802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="701 - 已预订">701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="702 - 可售">702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="601 - 已签约">601</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="602 - 可售">602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="501 - 网上联机备案">501</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="502 - 可售">502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="401 - 网上联机备案">401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="402 - 可售">402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="301 - 网上联机备案">301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="302 - 网上联机备案">302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="201 - 网上联机备案">201</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="202 - 已签约">202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="101 - 网上联机备案">101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="102 - 可售">102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('3-5#住宅楼')">
+            <div class="bld-name">3-5#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">28</div>
+              <div class="stat-pill pill-booked">4</div>
+              <div class="stat-pill pill-signed">12</div>
+              <div class="stat-pill pill-sold">36.4%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-3-5#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">36.4%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">11层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1101 - 可售">一单元-1101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1102 - 可售">一单元-1102</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-1101 - 网上联机备案">二单元-1101</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-1102 - 网上联机备案">二单元-1102</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">10层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1001 - 可售">一单元-1001</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1002 - 可售">一单元-1002</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1001 - 可售">二单元-1001</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-1002 - 网上联机备案">二单元-1002</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-901 - 可售">一单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-902 - 可售">一单元-902</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-901 - 可售">二单元-901</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-902 - 网上联机备案">二单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-801 - 可售">一单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-802 - 可售">一单元-802</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-801 - 可售">二单元-801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-802 - 网上联机备案">二单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-701 - 可售">一单元-701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-702 - 可售">一单元-702</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-701 - 可售">二单元-701</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-702 - 可售">二单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-601 - 网上联机备案">一单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-602 - 网上联机备案">一单元-602</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-601 - 可售">二单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-602 - 网上联机备案">二单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-501 - 已预订">一单元-501</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-502 - 已预订">一单元-502</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-501 - 可售">二单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-502 - 网上联机备案">二单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-401 - 可售">一单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-402 - 可售">一单元-402</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-401 - 可售">二单元-401</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-402 - 网上联机备案">二单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-301 - 可售">一单元-301</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-302 - 可售">一单元-302</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-301 - 可售">二单元-301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-302 - 网上联机备案">二单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-201 - 可售">一单元-201</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-202 - 已预订">一单元-202</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-201 - 可售">二单元-201</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-202 - 网上联机备案">二单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-101 - 可售">一单元-101</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-102 - 可售">一单元-102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-101 - 可售">二单元-101</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-102 - 已预订">二单元-102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="building-card">
+          <div class="building-header" onclick="toggleMobileFloor('3-6#住宅楼')">
+            <div class="bld-name">3-6#住宅楼</div>
+            <div class="bld-stats">
+              <div class="stat-pill pill-available">20</div>
+              <div class="stat-pill pill-booked">4</div>
+              <div class="stat-pill pill-signed">20</div>
+              <div class="stat-pill pill-sold">54.5%</div>
+            </div>
+            <div class="toggle-arrow">▼</div>
+          </div>
+          <div id="mobile-floor-3-6#住宅楼" class="mobile-floor-container">
+            <div class="ratio-display">
+              已出售: <span class="sold-highlight">54.5%</span>
+            </div>
+            <div class="floor-table-wrap">
+              <table class="floor-table">
+                <thead><tr><th>楼层</th><th>房间</th></tr></thead>
+                <tbody>
+            <tr>
+              <td class="floor-label">11层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1101 - 可售">一单元-1101</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-1102 - 网上联机备案">一单元-1102</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1101 - 可售">二单元-1101</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-1102 - 已预订">二单元-1102</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">10层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1001 - 可售">一单元-1001</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-1002 - 可售">一单元-1002</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-1001 - 可售">二单元-1001</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-1002 - 网上联机备案">二单元-1002</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">9层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-901 - 可售">一单元-901</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-902 - 可售">一单元-902</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-901 - 可售">二单元-901</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-902 - 网上联机备案">二单元-902</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">8层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-801 - 可售">一单元-801</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-802 - 可售">一单元-802</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-801 - 可售">二单元-801</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-802 - 网上联机备案">二单元-802</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">7层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-701 - 可售">一单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-702 - 网上联机备案">一单元-702</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-701 - 已签约">二单元-701</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-702 - 网上联机备案">二单元-702</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">6层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-601 - 可售">一单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-602 - 网上联机备案">一单元-602</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-601 - 可售">二单元-601</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-602 - 网上联机备案">二单元-602</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">5层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-501 - 可售">一单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-502 - 网上联机备案">一单元-502</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="二单元-501 - 可售">二单元-501</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-502 - 网上联机备案">二单元-502</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">4层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-401 - 可售">一单元-401</div><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-402 - 可售">一单元-402</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-401 - 网上联机备案">二单元-401</div><div class="room-cell" style="background:#FF4444;color:#FFFFFF;" title="二单元-402 - 已签约">二单元-402</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">3层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-301 - 可售">一单元-301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-302 - 网上联机备案">一单元-302</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-301 - 网上联机备案">二单元-301</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-302 - 网上联机备案">二单元-302</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">2层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-201 - 网上联机备案">一单元-201</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="一单元-202 - 已预订">一单元-202</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-201 - 已预订">二单元-201</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-202 - 网上联机备案">二单元-202</div></td>
+            </tr>
+            <tr>
+              <td class="floor-label">1层</td>
+              <td class="rooms-td"><div class="room-cell" style="background:#33CC00;color:#FFFFFF;" title="一单元-101 - 可售">一单元-101</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="一单元-102 - 网上联机备案">一单元-102</div><div class="room-cell" style="background:#FFCC99;color:#333333;" title="二单元-101 - 已预订">二单元-101</div><div class="room-cell" style="background:#D2691E;color:#FFFFFF;" title="二单元-102 - 网上联机备案">二单元-102</div></td>
+            </tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+</div>
+
+<div class="footer">
+  数据来源：北京市住建委官网 | 抓取时间：2026年05月25日<br>
+  仅供参考，以官网实时数据为准
+</div>
+
+
+    <script>
+    function toggleMobileFloor(buildingName) {
+      var containerId = 'mobile-floor-' + buildingName;
+      var container = document.getElementById(containerId);
+      var header = container.previousElementSibling;
+      var arrow = header.querySelector('.toggle-arrow');
+      if (container.style.display === 'none' || container.style.display === '') {
+        container.style.display = 'block';
+        arrow.classList.add('open');
+      } else {
+        container.style.display = 'none';
+        arrow.classList.remove('open');
+      }
+    }
+    </script>
+    
+
+</body>
+</html>

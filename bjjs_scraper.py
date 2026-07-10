@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 北京住建委星寰时代楼盘预订/网签情况爬虫
-目标：http://bjjs.zjw.beijing.gov.cn/eportal/ui?pageId=320794&projectID=8176578&systemID=2&srcId=1
+目标：http://bjjs.zjw.beijing.gov.cn/eportal/ui?pageId=53618754&projectID=8176578&systemID=2&srcId=1
 
 颜色与房间状态对应关系（来自楼盘表图例）：
   #CCCCCC 灰色   -> 不可售
@@ -19,6 +19,7 @@
 """
 
 import os
+import sys
 import requests
 from bs4 import BeautifulSoup
 import re
@@ -26,14 +27,21 @@ import time
 import json
 import pandas as pd
 from datetime import datetime
+from urllib.parse import urljoin
 import warnings
 warnings.filterwarnings('ignore')
+
+for stream in (sys.stdout, sys.stderr):
+    if hasattr(stream, 'reconfigure'):
+        stream.reconfigure(encoding='utf-8', errors='replace')
 
 # ===== 配置 =====
 BASE_URL = "http://bjjs.zjw.beijing.gov.cn"
 PROJECT_ID = "8176578"
 SYSTEM_ID = "2"
 CATEGORY_ID = "1"
+PROJECT_PAGE_ID = "53618754"
+BUILDING_DETAIL_PAGE_ID = "53618755"
 OUTPUT_DIRNAME = "outputs"
 
 HEADERS = {
@@ -42,6 +50,8 @@ HEADERS = {
     'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
     'Accept-Language': 'zh-CN,zh;q=0.9',
     'Referer': 'http://bjjs.zjw.beijing.gov.cn/',
+    'Cache-Control': 'no-cache',
+    'Pragma': 'no-cache',
 }
 
 # 颜色 -> 状态 映射（基于图例，均为小写）
@@ -117,15 +127,15 @@ def parse_project_info(html):
 
 def get_all_buildings(project_id, system_id):
     """获取项目所有楼栋信息（楼号、套数、面积、均价等）"""
-    # 使用全量楼栋列表页面
-    url = (f"{BASE_URL}/eportal/ui?pageId=411612"
-           f"&systemId={system_id}&srcId=1&id={project_id}&rowcount=999")
+    # 新版项目详情页只展示首屏楼栋，完整列表在“查看更多”页面。
+    url = (f"{BASE_URL}/eportal/ui?pageId=53618760"
+           f"&systemId={system_id}&srcId=1&id={project_id}&rowcount=15")
 
     print(f"[*] 获取楼栋列表: {url}")
     html = get_page(url)
     if not html:
-        print("[!] 无法获取全量楼栋页，尝试从项目主页获取...")
-        url = (f"{BASE_URL}/eportal/ui?pageId=320794"
+        print("[!] 无法获取新版完整楼栋页，尝试项目详情页...")
+        url = (f"{BASE_URL}/eportal/ui?pageId={PROJECT_PAGE_ID}"
                f"&projectID={project_id}&systemID={system_id}&srcId=1")
         html = get_page(url)
 
@@ -170,10 +180,13 @@ def get_all_buildings(project_id, system_id):
 
             # 提取 buildingId
             building_id = None
+            detail_url = ''
             for link in building_links:
-                m = re.search(r'buildingId=(\d+)', link.get('href', ''))
+                href = re.sub(r'\s+', '', link.get('href', ''))
+                m = re.search(r'buildingId=(\d+)', href)
                 if m:
                     building_id = m.group(1)
+                    detail_url = urljoin(BASE_URL, href)
                     break
 
             if not building_id or building_id in seen_ids:
@@ -183,6 +196,7 @@ def get_all_buildings(project_id, system_id):
             buildings.append({
                 'building_name': building_name,
                 'building_id': building_id,
+                'detail_url': detail_url,
                 'approved_units': cell_texts[1] if len(cell_texts) > 1 else '',
                 'approved_area': cell_texts[2] if len(cell_texts) > 2 else '',
                 'sale_status': cell_texts[3] if len(cell_texts) > 3 else '',
@@ -191,6 +205,87 @@ def get_all_buildings(project_id, system_id):
             print(f"  发现楼栋: {building_name} (buildingId={building_id})")
 
     return buildings
+
+
+def get_all_buildings_resilient(project_id, system_id):
+    """Fetch the complete building list from the new full-list page."""
+    urls = [
+        (f"{BASE_URL}/eportal/ui?pageId=53618760"
+         f"&systemId={system_id}&srcId=1&id={project_id}&rowcount=15"),
+        (f"{BASE_URL}/eportal/ui?pageId={PROJECT_PAGE_ID}"
+         f"&projectID={project_id}&systemID={system_id}&srcId=1"),
+    ]
+
+    def parse_buildings(html):
+        soup = BeautifulSoup(html, 'lxml')
+        buildings = []
+        seen_ids = set()
+
+        for table in soup.find_all('table'):
+            tbody = table.find('tbody')
+            rows = tbody.find_all('tr', recursive=False) if tbody else table.find_all('tr', recursive=False)
+
+            for row in rows:
+                building_links = []
+                for a in row.find_all('a', href=True):
+                    href = re.sub(r'\s+', '', a.get('href', ''))
+                    if 'buildingId=' in href:
+                        building_links.append(href)
+                if not building_links:
+                    continue
+
+                cells = row.find_all('td', recursive=False)
+                if len(cells) < 4:
+                    continue
+
+                cell_texts = [c.get_text(strip=True) for c in cells]
+                building_name = cell_texts[0]
+                if len(building_name) > 15 or not building_name:
+                    continue
+
+                building_id = ''
+                detail_url = ''
+                for href in building_links:
+                    m = re.search(r'buildingId=(\d+)', href)
+                    if m:
+                        building_id = m.group(1)
+                        detail_url = urljoin(BASE_URL, href)
+                        break
+
+                if not building_id or building_id in seen_ids:
+                    continue
+                seen_ids.add(building_id)
+
+                buildings.append({
+                    'building_name': building_name,
+                    'building_id': building_id,
+                    'detail_url': detail_url,
+                    'approved_units': cell_texts[1] if len(cell_texts) > 1 else '',
+                    'approved_area': cell_texts[2] if len(cell_texts) > 2 else '',
+                    'sale_status': cell_texts[3] if len(cell_texts) > 3 else '',
+                    'reference_price': cell_texts[4] if len(cell_texts) > 4 else '',
+                })
+
+        return buildings
+
+    for url in urls:
+        for attempt in range(5):
+            cache_busted_url = f"{url}&_={int(time.time() * 1000)}"
+            print(f"[*] 获取楼栋列表: {url}")
+            html = get_page(cache_busted_url)
+            buildings = parse_buildings(html) if html else []
+            if buildings:
+                for bld in buildings:
+                    print(f"  发现楼栋: {bld['building_name']} (buildingId={bld['building_id']})")
+                return buildings
+
+            print(f"  [!] 楼栋列表为空，重试第 {attempt + 2} 次...")
+            time.sleep(1.5 * (attempt + 1))
+
+    return []
+
+
+get_all_buildings = get_all_buildings_resilient
 
 
 def parse_building_rooms(html, building_name):
@@ -257,17 +352,28 @@ def scrape_building(building_info, project_id, system_id, category_id):
     building_id = building_info['building_id']
     building_name = building_info['building_name']
 
-    url = (f"{BASE_URL}/eportal/ui?pageId=320833"
-           f"&systemId={system_id}&categoryId={category_id}"
-           f"&salePermitId={project_id}&buildingId={building_id}")
+    url = building_info.get('detail_url') or (
+        f"{BASE_URL}/eportal/ui?pageId={BUILDING_DETAIL_PAGE_ID}"
+        f"&systemId={system_id}&categoryId={category_id}"
+        f"&salePermitId={project_id}&buildingId={building_id}"
+    )
 
     print(f"  [*] {building_name} (id={building_id})")
-    html = get_page(url)
-    if not html:
-        print(f"  [!] 获取失败: {building_name}")
-        return []
+    rooms = []
+    approved_units = str(building_info.get('approved_units', '')).strip()
+    expected_nonzero = approved_units.isdigit() and int(approved_units) > 0
+    for attempt in range(5):
+        html = get_page(url)
+        if not html:
+            print(f"  [!] 获取失败: {building_name}")
+            return []
 
-    rooms = parse_building_rooms(html, building_name)
+        rooms = parse_building_rooms(html, building_name)
+        if rooms or not expected_nonzero or attempt == 4:
+            break
+
+        print(f"  [!] {building_name} 明细为空，重试第 {attempt + 2} 次...")
+        time.sleep(1.5 * (attempt + 1))
 
     total = len(rooms)
     booked = sum(1 for r in rooms if r['bg_color'] in BOOKED_COLORS)
@@ -1410,8 +1516,8 @@ def generate_mobile_html(project_info, summary, all_rooms, output_file,
                 cls = 'chg-other'
                 ct_text = '变动'
             
-            old_color = room_color_style(c['old_status'])
-            new_color = room_color_style(c['new_status'])
+            old_color = c.get('old_color') or room_color_style(c['old_status'])
+            new_color = c.get('new_color') or room_color_style(c['new_status'])
             
             changes_list_html += f'''
             <div class="change-item">
@@ -1423,9 +1529,9 @@ def generate_mobile_html(project_info, summary, all_rooms, output_file,
                 <div class="change-stats">
                     <span class="change-tag {cls}">{ct_text}</span>
                     <div class="change-arrow">
-                        <span class="color-dot" style="background:{old_color}"></span>
+                        <span class="change-status"><span class="color-dot" style="background:{old_color}"></span>{c['old_status']}</span>
                         <span>→</span>
-                        <span class="color-dot" style="background:{new_color}"></span>
+                        <span class="change-status"><span class="color-dot" style="background:{new_color}"></span>{c['new_status']}</span>
                     </div>
                 </div>
             </div>'''
@@ -1754,12 +1860,11 @@ body {{
 .td-signed {{ color: #c07060 !important; }}
 .td-unavail {{ color: #9a9490 !important; }}
 .td-ratio {{
-  background: linear-gradient(135deg, #e8c0cc 0%, #d4a8b8 100%);
-  color: #6a3040 !important;
-  border-radius: 14px;
+  color: #a07898 !important;
   font-size: 12px;
-  padding: 5px 12px !important;
-  display: inline-block;
+  padding: 12px 6px !important;
+  display: table-cell;
+  vertical-align: middle;
   font-weight: 700;
 }}
 .changes-list {{
@@ -1830,6 +1935,14 @@ body {{
   border: 2px solid rgba(255,255,255,0.5);
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }}
+.change-status {{
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #7a7070;
+  font-size: 12px;
+  white-space: nowrap;
+}}
 .footer {{
   text-align: center;
   color: #b0909a;
@@ -1869,7 +1982,7 @@ body {{
     </div>
     <div class="ov-card ov-sold">
       <div class="ov-num">{total_sold}</div>
-      <div class="ov-label">已售</div>
+      <div class="ov-label">已售（预订+签约）{sold_pct}%</div>
     </div>
     <div class="ov-card ov-unavail">
       <div class="ov-num">{total_unavailable}</div>
@@ -1906,7 +2019,7 @@ def main():
 
     # Step 1: 获取项目概况
     print("\n[1] 获取项目基本信息...")
-    main_url = (f"{BASE_URL}/eportal/ui?pageId=320794"
+    main_url = (f"{BASE_URL}/eportal/ui?pageId={PROJECT_PAGE_ID}"
                 f"&projectID={PROJECT_ID}&systemID={SYSTEM_ID}&srcId=1")
     main_html = get_page(main_url)
     project_info = {}
@@ -1939,6 +2052,16 @@ def main():
         all_rooms.extend(rooms)
         if i < len(buildings):
             time.sleep(0.8)  # 礼貌性延时
+
+    approved_total = sum(
+        int(str(b.get('approved_units', '0')).strip())
+        for b in buildings
+        if str(b.get('approved_units', '')).strip().isdigit()
+    )
+    if approved_total and len(all_rooms) != approved_total:
+        print(f"\n[!] 本次抓取房间数 {len(all_rooms)} 与批准套数合计 {approved_total} 不一致，疑似页面临时返回不完整。")
+        print("[!] 已中止生成文件，请稍后重试。")
+        return
 
     print(f"\n[4] 生成统计汇总...")
     print(f"  总房间数: {len(all_rooms)}")
